@@ -1,0 +1,82 @@
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: black;
+}
+
+.game-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(11, 50px);
+    grid-template-rows: repeat(11, 50px);
+    gap: 5px;
+    padding: 5px;
+    border: 3px solid black;
+
+}
+
+/* Red grid cells */
+.box {
+    width: 50px;
+    height: 50px;
+    background-color: #FFFAFF;
+}
+
+/* Player */
+.player {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-color: #30BCED;
+    margin: 5px;
+    z-index: 10;
+}
+
+/* Falling yellow boxes */
+.falling {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-color: #FC5130;
+    margin: 5px;
+    z-index: 9;
+}
+
+.info {
+    margin-top: 10px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 16px;
+}
+
+button {
+    height: 30px;
+    width: 90px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: white;
+    border-radius: 20px;
+}
+.score {
+    margin-bottom: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+}
+
+.controls {
+    margin-top: 10px;
+    display: flex;
+    gap: 20px;
+}
