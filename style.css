@@ -1,82 +1,117 @@
 body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: black;
+  color: white;
 }
 
 .game-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
+/* SCORE */
+.score {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+/* GRID (NO BORDER NOW) */
 .grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(11, 50px);
-    grid-template-rows: repeat(11, 50px);
-    gap: 5px;
-    padding: 5px;
-    border: 3px solid black;
-
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(11, 50px);
+  grid-template-rows: repeat(11, 50px);
+  gap: 5px;
+  padding: 5px;
+  background-color: #FFFAFF;
 }
 
-/* Red grid cells */
+/* GRID CELLS */
 .box {
-    width: 50px;
-    height: 50px;
-    background-color: #FFFAFF;
+  width: 50px;
+  height: 50px;
+  background-color: #FFFAFF;
 }
 
-/* Player */
+/* PLAYER */
 .player {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    background-color: #30BCED;
-    margin: 5px;
-    z-index: 10;
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background-color: #30BCED;
+  margin: 5px;
+  z-index: 10;
 }
 
-/* Falling yellow boxes */
+/* FALLING BOX */
 .falling {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    background-color: #FC5130;
-    margin: 5px;
-    z-index: 9;
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background-color: #FC5130;
+  margin: 5px;
+  z-index: 9;
 }
 
-.info {
-    margin-top: 10px;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    font-size: 16px;
+/* CAUGHT FEEDBACK */
+.caught {
+  background-color: #3DDC97 !important;
+}
+
+/* CONTROLS */
+.controls {
+  margin-top: 12px;
+  display: flex;
+  gap: 20px;
 }
 
 button {
-    height: 30px;
-    width: 90px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: white;
-    border-radius: 20px;
-}
-.score {
-    margin-bottom: 10px;
-    font-size: 18px;
-    font-weight: bold;
-    color: white;
+  height: 32px;
+  width: 100px;
+  font-size: 15px;
+  cursor: pointer;
+  border-radius: 20px;
+  border: none;
 }
 
-.controls {
-    margin-top: 10px;
-    display: flex;
-    gap: 20px;
+/* OVERLAYS */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.hidden {
+  display: none;
+}
+
+.modal {
+  background: #111;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  width: 300px;
+}
+
+.modal h2 {
+  margin-bottom: 10px;
+}
+
+.modal p {
+  margin: 8px 0;
+}
+
+.modal button {
+  margin-top: 15px;
 }

@@ -4,6 +4,12 @@ const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
 const scoreEl = document.getElementById("score");
 
+const instructions = document.getElementById("instructions");
+const closeInstructions = document.getElementById("closeInstructions");
+const gameOverBox = document.getElementById("gameOver");
+const finalScoreEl = document.getElementById("finalScore");
+const restartBtn = document.getElementById("restartBtn");
+
 const GRID_SIZE = 11;
 const CELL_SIZE = 55;
 const HITBOX_RADIUS = 1;
@@ -13,16 +19,15 @@ let y = 10;
 let score = 5;
 let gameRunning = false;
 
-let yellowSpawnInterval = null;
-let greenSpawnInterval = null;
-let difficultyTimer = null;
+let spawnInterval = null;
+let chaosLevel = 0; // 👈 controls randomness over time
 
 /* ================= GRID ================= */
 
 for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-    const cell = document.createElement("div");
-    cell.className = "box";
-    grid.appendChild(cell);
+  const cell = document.createElement("div");
+  cell.className = "box";
+  grid.appendChild(cell);
 }
 
 /* ================= PLAYER ================= */
@@ -46,30 +51,18 @@ document.addEventListener("keydown", (e) => {
 
 updatePlayer();
 
-/* ================= BOX SPAWN ================= */
+/* ================= FALLING BOX (ORIGINAL STYLE) ================= */
 
-function spawnBox(type) {
-  if (!gameRunning) return;
-
+function spawnSingleBox(fxOverride = null) {
   const box = document.createElement("div");
   box.className = "falling";
-  box.dataset.type = type;
-
-  if (type === "green") {
-    box.style.backgroundColor = "#303036";
-  }
-
   grid.appendChild(box);
 
-  let fx = Math.floor(Math.random() * GRID_SIZE);
+  let fx = fxOverride !== null ? fxOverride : Math.floor(Math.random() * GRID_SIZE);
   let fy = 0;
 
-  function updateBox() {
-    box.style.transform =
-      `translate(${fx * CELL_SIZE}px, ${fy * CELL_SIZE}px)`;
-  }
-
-  updateBox();
+  box.style.transform =
+    `translate(${fx * CELL_SIZE}px, 0px)`;
 
   const fallTimer = setInterval(() => {
     if (!gameRunning) {
@@ -79,100 +72,100 @@ function spawnBox(type) {
     }
 
     fy++;
-    updateBox();
 
-    /* ✅ PLUS / SQUARE HYBRID HITBOX */
+    box.style.transform =
+      `translate(${fx * CELL_SIZE}px, ${fy * CELL_SIZE}px)`;
+
     const caught =
       Math.abs(fx - x) <= HITBOX_RADIUS &&
       Math.abs(fy - y) <= HITBOX_RADIUS;
 
     if (caught) {
-      if (type === "yellow") score += 1;
-      if (type === "green") score -= 1;
-
+      box.classList.add("caught");
+      score += 1;
       scoreEl.textContent = score;
+
+      clearInterval(fallTimer);
+      setTimeout(() => box.remove(), 120);
+      return;
+    }
+
+    if (fy >= GRID_SIZE) {
+      score -= 2;
+      scoreEl.textContent = score;
+
       clearInterval(fallTimer);
       box.remove();
 
       if (score <= 0) endGame();
-      return;
-    }
-
-    /* ❌ MISSED */
-    if (fy >= GRID_SIZE) {
-      if (type === "yellow") {
-        score -= 2;
-        scoreEl.textContent = score;
-        if (score <= 0) endGame();
-      }
-      clearInterval(fallTimer);
-      box.remove();
     }
   }, 400);
 }
 
-/* ================= DIFFICULTY ================= */
+/* ================= RANDOM SPAWN LOGIC ================= */
 
-let yellowRate = 1200;
+function spawnBox() {
+  if (!gameRunning) return;
 
-function increaseDifficulty() {
-  if (yellowRate > 500) {
-    yellowRate -= 100;
-    clearInterval(yellowSpawnInterval);
-    yellowSpawnInterval = setInterval(
-      () => spawnBox("yellow"),
-      yellowRate
+  // 🎲 Base spawn (always)
+  spawnSingleBox();
+
+  // 🎲 Chance to spawn extra box (increases over time)
+  const doubleSpawnChance = Math.min(chaosLevel * 0.15, 0.6);
+  if (Math.random() < doubleSpawnChance) {
+    spawnSingleBox();
+  }
+
+  // 🎯 Occasionally spawn near player (later game)
+  if (chaosLevel >= 3 && Math.random() < 0.3) {
+    const offset = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
+    const nearPlayerX = Math.max(
+      0,
+      Math.min(GRID_SIZE - 1, x + offset)
     );
+    spawnSingleBox(nearPlayerX);
   }
 }
 
 /* ================= GAME CONTROL ================= */
 
 function startGame() {
+  if (gameRunning) return;
+
   resetGame();
   gameRunning = true;
 
-  yellowSpawnInterval = setInterval(
-    () => spawnBox("yellow"),
-    yellowRate
-  );
+  spawnInterval = setInterval(spawnBox, 1200);
 
-  // Green boxes start after 10 seconds
-  setTimeout(() => {
-    if (gameRunning) {
-      greenSpawnInterval = setInterval(
-        () => spawnBox("green"),
-        3500
-      );
+  // ⏱ Increase chaos every 10 seconds
+  setInterval(() => {
+    if (gameRunning && chaosLevel < 6) {
+      chaosLevel++;
     }
   }, 10000);
-
-  // Difficulty increases every 8 seconds
-  difficultyTimer = setInterval(increaseDifficulty, 8000);
 }
 
 function stopGame() {
   gameRunning = false;
-
-  clearInterval(yellowSpawnInterval);
-  clearInterval(greenSpawnInterval);
-  clearInterval(difficultyTimer);
+  clearInterval(spawnInterval);
+  spawnInterval = null;
 
   document.querySelectorAll(".falling").forEach(b => b.remove());
 }
 
 function endGame() {
   stopGame();
-  setTimeout(startGame, 1000);
+  finalScoreEl.textContent = score;
+  gameOverBox.classList.remove("hidden");
 }
 
 function resetGame() {
   document.querySelectorAll(".falling").forEach(b => b.remove());
   score = 5;
+  chaosLevel = 0;
   scoreEl.textContent = score;
   x = 5;
   y = 10;
-  yellowRate = 1200;
   updatePlayer();
 }
 
@@ -180,3 +173,12 @@ function resetGame() {
 
 startBtn.addEventListener("click", startGame);
 stopBtn.addEventListener("click", stopGame);
+
+closeInstructions.addEventListener("click", () => {
+  instructions.classList.add("hidden");
+});
+
+restartBtn.addEventListener("click", () => {
+  gameOverBox.classList.add("hidden");
+  startGame();
+});
